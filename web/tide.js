@@ -3,25 +3,25 @@
    ACCEPT (completed by CUSTODY_ACK); refusal keeps custody with sender. */
 "use strict";
 
-/* Embedded fallback benchmark numbers. These are placeholders shown ONLY
-   when ../bench/results.json cannot be loaded, and the page labels them
-   as fallback. Integration aligns them with the committed results. */
+/* Embedded fallback benchmark numbers: the committed seed-42 results from
+   bench/benchmark.py, shown ONLY when ../bench/results.json cannot be
+   loaded, and the page labels them as fallback. */
 var FALLBACK_RESULTS = {
   seed: 42,
   synthetic: true,
   generated_by: "embedded fallback (bench/results.json not loaded)",
   scenarios: {
     satellite: {
-      tide:  { sent: 200, delivered: 182, delivery_rate: 0.91, mean_latency_s: 6120,  bytes_per_delivered: 18400, expired_undelivered: 18 },
-      naive: { sent: 200, delivered: 41,  delivery_rate: 0.205, mean_latency_s: 5400, bytes_per_delivered: 96200, expired_undelivered: 159 }
+      tide:  { sent: 300, delivered: 232, delivery_rate: 0.773333, mean_latency_s: 27889.338,  bytes_per_delivered: 953970.578,  expired_undelivered: 68 },
+      naive: { sent: 300, delivered: 178, delivery_rate: 0.593333, mean_latency_s: 14244.627,  bytes_per_delivered: 1081569.955, expired_undelivered: 122 }
     },
     rural: {
-      tide:  { sent: 200, delivered: 164, delivery_rate: 0.82, mean_latency_s: 129600, bytes_per_delivered: 20100, expired_undelivered: 36 },
-      naive: { sent: 200, delivered: 9,   delivery_rate: 0.045, mean_latency_s: 86400, bytes_per_delivered: 410000, expired_undelivered: 191 }
+      tide:  { sent: 75, delivered: 63, delivery_rate: 0.84,     mean_latency_s: 173570.595, bytes_per_delivered: 821238.508,  expired_undelivered: 12 },
+      naive: { sent: 75, delivered: 44, delivery_rate: 0.586667, mean_latency_s: 70403.639,  bytes_per_delivered: 1102982.432, expired_undelivered: 31 }
     },
     ship: {
-      tide:  { sent: 200, delivered: 176, delivery_rate: 0.88, mean_latency_s: 86400, bytes_per_delivered: 19300, expired_undelivered: 24 },
-      naive: { sent: 200, delivered: 0,   delivery_rate: 0.0,  mean_latency_s: 0,     bytes_per_delivered: 0,      expired_undelivered: 200 }
+      tide:  { sent: 110, delivered: 107, delivery_rate: 0.972727, mean_latency_s: 169517.705, bytes_per_delivered: 1042866.505, expired_undelivered: 3 },
+      naive: { sent: 110, delivered: 0,   delivery_rate: 0.0,      mean_latency_s: null,       bytes_per_delivered: null,        expired_undelivered: 110 }
     }
   }
 };

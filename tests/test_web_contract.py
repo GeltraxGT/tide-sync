@@ -44,6 +44,9 @@ class TestNoExternalResources(unittest.TestCase):
     def test_no_external_urls_in_web_files(self):
         for path in (INDEX, CSS, JS):
             text = read(path)
+            # The SVG XML namespace identifier in the inline favicon data
+            # URI is a name, not a fetched resource; exempt exactly it.
+            text = text.replace("http://www.w3.org/2000/svg", "svg-namespace")
             self.assertNotIn("http://", text, f"external URL in {path.name}")
             self.assertNotIn("https://", text, f"external URL in {path.name}")
             self.assertNotIn("//cdn", text, f"CDN reference in {path.name}")
