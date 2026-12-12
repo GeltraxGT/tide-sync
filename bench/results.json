@@ -1,0 +1,73 @@
+{
+  "seed": 42,
+  "synthetic": true,
+  "generated_by": "bench/benchmark.py",
+  "scenarios": {
+    "satellite": {
+      "tide": {
+        "sent": 300,
+        "delivered": 232,
+        "delivery_rate": 0.773333,
+        "mean_latency_s": 27889.338,
+        "p95_latency_s": 107477.754,
+        "total_bytes": 221321174,
+        "bytes_per_delivered": 953970.578,
+        "expired_undelivered": 68
+      },
+      "naive": {
+        "sent": 300,
+        "delivered": 178,
+        "delivery_rate": 0.593333,
+        "mean_latency_s": 14244.627,
+        "p95_latency_s": 114581.546,
+        "total_bytes": 192519452,
+        "bytes_per_delivered": 1081569.955,
+        "expired_undelivered": 122
+      }
+    },
+    "rural": {
+      "tide": {
+        "sent": 75,
+        "delivered": 63,
+        "delivery_rate": 0.84,
+        "mean_latency_s": 173570.595,
+        "p95_latency_s": 526216.757,
+        "total_bytes": 51738026,
+        "bytes_per_delivered": 821238.508,
+        "expired_undelivered": 12
+      },
+      "naive": {
+        "sent": 75,
+        "delivered": 44,
+        "delivery_rate": 0.586667,
+        "mean_latency_s": 70403.639,
+        "p95_latency_s": 401270.188,
+        "total_bytes": 48531227,
+        "bytes_per_delivered": 1102982.432,
+        "expired_undelivered": 31
+      }
+    },
+    "ship": {
+      "tide": {
+        "sent": 110,
+        "delivered": 107,
+        "delivery_rate": 0.972727,
+        "mean_latency_s": 169517.705,
+        "p95_latency_s": 397391.264,
+        "total_bytes": 111586716,
+        "bytes_per_delivered": 1042866.505,
+        "expired_undelivered": 3
+      },
+      "naive": {
+        "sent": 110,
+        "delivered": 0,
+        "delivery_rate": 0.0,
+        "mean_latency_s": null,
+        "p95_latency_s": null,
+        "total_bytes": 79456559,
+        "bytes_per_delivered": null,
+        "expired_undelivered": 110
+      }
+    }
+  }
+}
