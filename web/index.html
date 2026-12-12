@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tide Sync — delay-tolerant sync simulation</title>
+<meta name="description" content="Simulation of store-carry-forward bundles over predicted tide windows. Synthetic contact patterns.">
+<link rel="stylesheet" href="tide.css">
+</head>
+<body>
+<a class="skip" href="#controls">Skip to controls</a>
+
+<div id="loading" class="loading" role="status" aria-live="polite">
+  <p class="loading-title">Loading simulation…</p>
+  <p>Preparing tide windows and checking for benchmark results.</p>
+</div>
+
+<header class="site-header">
+  <p class="eyebrow">Connections slate · simulation — synthetic contact patterns</p>
+  <h1>Tide Sync</h1>
+  <p class="lede">
+    Delay-tolerant sync for intermittent links. Bundles are stored, carried,
+    and handed on only when a predicted <strong>tide window</strong> opens —
+    and custody changes hands only when the next node explicitly accepts.
+    This page is a <strong>simulation</strong> with
+    <strong>synthetic</strong> contact patterns; it is not a production DTN
+    stack and is not Bundle Protocol (RFC 9171) compliant.
+  </p>
+</header>
+
+<main>
+  <section id="controls" class="panel controls" aria-label="Simulation controls">
+    <fieldset class="scenario-picker">
+      <legend>Scenario (synthetic contact pattern)</legend>
+      <label><input type="radio" name="scenario" value="satellite" checked> Satellite passes</label>
+      <label><input type="radio" name="scenario" value="rural"> Rural daily link</label>
+      <label><input type="radio" name="scenario" value="ship"> Ship ferry</label>
+    </fieldset>
+
+    <div class="control-row">
+      <button id="play-pause" type="button" aria-pressed="false">Pause</button>
+      <button id="step" type="button">Step 1s</button>
+      <button id="reset" type="button">Reset</button>
+      <label class="speed-label" for="speed">Speed
+        <select id="speed">
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+          <option value="4">4×</option>
+        </select>
+      </label>
+    </div>
+    <p id="motion-note" class="note" hidden>
+      Reduced motion is on, so the simulation starts paused in stepped mode.
+      Use “Step 1s” to advance it, or press Play if you want animation.
+    </p>
+    <p class="note">
+      Keyboard: Tab reaches every control; arrow keys switch scenario when a
+      scenario option is focused; Space activates buttons.
+    </p>
+  </section>
+
+  <div class="layout">
+    <section class="panel stage-panel" aria-label="Animated simulation stage">
+      <h2 id="stage-title">Satellite passes — shore → satellite → shore</h2>
+      <p id="window-status" class="window-status" role="status">
+        Window status: loading…
+      </p>
+      <svg id="stage" viewBox="0 0 920 430" role="img"
+           aria-label="Diagram of bundles moving between Shore A, a relay, and Shore B as tide windows open and close. A text queue and event log beside the diagram carry the same information in words.">
+        <!-- links -->
+        <line id="link-a" class="link" x1="150" y1="215" x2="460" y2="150"></line>
+        <line id="link-b" class="link" x1="460" y1="150" x2="770" y2="215"></line>
+        <text id="link-a-label" class="link-label" x="255" y="150">window CLOSED</text>
+        <text id="link-b-label" class="link-label" x="565" y="150">window CLOSED</text>
+
+        <!-- tide waves -->
+        <path class="wave" d="M40 372 q30 -18 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0"></path>
+        <path class="wave wave-2" d="M40 398 q30 -14 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0"></path>
+        <text class="wave-label" x="40" y="355">tide</text>
+
+        <!-- nodes -->
+        <g id="node-a" class="node">
+          <circle cx="150" cy="215" r="52"></circle>
+          <text class="node-name" x="150" y="208">Shore A</text>
+          <text class="node-sub" x="150" y="230">source</text>
+          <text id="node-a-count" class="node-count" x="150" y="292">holding 0 bundles</text>
+        </g>
+        <g id="node-relay" class="node node-relay">
+          <circle id="relay-circle" cx="460" cy="150" r="52"></circle>
+          <text id="relay-name" class="node-name" x="460" y="143">Satellite</text>
+          <text id="relay-sub" class="node-sub" x="460" y="165">relay · custodian</text>
+          <text id="node-relay-count" class="node-count" x="460" y="227">holding 0 bundles</text>
+        </g>
+        <g id="node-b" class="node">
+          <circle cx="770" cy="215" r="52"></circle>
+          <text class="node-name" x="770" y="208">Shore B</text>
+          <text id="relay-dest-sub" class="node-sub" x="770" y="230">destination</text>
+          <text id="node-b-count" class="node-count" x="770" y="292">delivered 0 bundles</text>
+        </g>
+
+        <g id="bundles"></g>
+      </svg>
+      <p class="note">
+        Bundles move only while their window is OPEN. The label under each
+        bundle names its custodian in words; an expired bundle fades and is
+        marked EXPIRED, a delivered one is marked DELIVERED.
+      </p>
+    </section>
+
+    <div class="sidebar">
+      <section class="panel" aria-label="Statistics">
+        <h2>Stats (this run)</h2>
+        <dl class="stats" id="stats">
+          <div><dt>Simulation clock</dt><dd id="stat-clock">0s</dd></div>
+          <div><dt>Created</dt><dd id="stat-created">0</dd></div>
+          <div><dt>Delivered</dt><dd id="stat-delivered">0</dd></div>
+          <div><dt>Expired undelivered</dt><dd id="stat-expired">0</dd></div>
+          <div><dt>Refused (custody kept)</dt><dd id="stat-refused">0</dd></div>
+          <div><dt>In custody now</dt><dd id="stat-held">0</dd></div>
+        </dl>
+      </section>
+
+      <section class="panel" aria-label="Bundle queue">
+        <h2>Bundles &amp; expiry countdowns</h2>
+        <ul id="queue" class="queue"></ul>
+        <p id="queue-empty" class="note">No bundles yet — the first one is created shortly.</p>
+      </section>
+
+      <section class="panel" aria-label="Custody event log">
+        <h2>Custody log</h2>
+        <ol id="log" class="log" aria-live="polite"></ol>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel" aria-label="Benchmark results">
+    <h2>Benchmark: tide vs naive (synthetic)</h2>
+    <p id="bench-source" class="note">Loading benchmark results…</p>
+    <div class="table-wrap">
+      <table id="bench-table">
+        <caption>
+          Synthetic contact patterns, identical bundles and expiry for both
+          contenders. “Tide” is store-carry-forward with custody transfer and
+          priority-by-expiry planning; “naive” relays do not store, so every
+          hop must happen inside overlapping windows in one attempt.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Scenario</th>
+            <th scope="col">Contender</th>
+            <th scope="col">Delivered / sent</th>
+            <th scope="col">Delivery rate</th>
+            <th scope="col">Mean latency</th>
+            <th scope="col">Bytes / delivered</th>
+            <th scope="col">Expired</th>
+          </tr>
+        </thead>
+        <tbody id="bench-body">
+          <tr><td colspan="7">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="How to read this simulation">
+    <h2>How custody works here</h2>
+    <ol class="how">
+      <li><strong>OFFER</strong> — when a tide window opens, the custodian offers bundles in queue order: destination-bound first, then urgent before normal before bulk, earliest expiry first within a class.</li>
+      <li><strong>ACCEPT / REFUSE</strong> — the next node accepts only if the bundle is unexpired, not a duplicate, and fits its store. On REFUSE the sender keeps custody; nothing is dropped between nodes.</li>
+      <li><strong>CUSTODY_ACK</strong> — only after acceptance does the sender delete its copy. The bundle label and log name the new custodian.</li>
+      <li><strong>Expiry</strong> — countdowns run whether or not a window is open. A bundle that reaches zero is marked EXPIRED and purged; it is never transferred afterwards.</li>
+    </ol>
+    <p class="note">
+      Full details: <a href="../SPEC.md">SPEC.md</a> (RFC-style, explicitly
+      not an IETF document). Inspired by delay-tolerant networking concepts;
+      not Bundle Protocol (RFC 9171) compliant, not interoperable.
+    </p>
+  </section>
+</main>
+
+<footer>
+  <p>Tide Sync — simulation with synthetic contact patterns. MIT licensed.</p>
+</footer>
+
+<noscript>
+  <style>.loading { display: none; }</style>
+  <p class="panel">This simulation needs JavaScript to animate. The protocol
+  itself is described in <a href="../SPEC.md">SPEC.md</a>: store-carry-forward
+  bundles, custody transfer on explicit acceptance, synthetic contact patterns.</p>
+</noscript>
+<script src="tide.js"></script>
+</body>
+</html>
